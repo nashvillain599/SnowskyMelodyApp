@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d9caa9">
+<meta name="robots" content="noindex">
+<title>Melody Control</title>
+<style>
+:root{--gold:#d9caa9;--soft:#e4d8bd;--ink:#12100c;--dim:#4b4130;--bad:#7d1a0c;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--gold)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--gold);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:680px;margin:0 auto;padding:56px 28px 40px}
+.view{margin:auto 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+button:disabled,select:disabled,input:disabled{opacity:.42;cursor:default}
+h1:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+h1,.big{font-size:32px;line-height:1.2;font-weight:600;letter-spacing:-.022em;text-transform:lowercase;margin:0}
+p{margin:0}.dim{color:var(--dim)}
+
+/* home */
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:13px 0;flex-wrap:wrap}
+.row .dim{display:block;margin-top:2px}
+.row>div:first-child{flex:1 1 220px}
+.seg{display:flex;gap:4px;flex:none}
+.seg button,.pill{font-size:17px;font-weight:600;letter-spacing:-.01em;text-transform:lowercase;padding:7px 14px;border-radius:99px;color:var(--dim)}
+.seg button:not(:disabled):not([aria-pressed=true]):hover,.link:not(:disabled):hover{color:var(--ink)}
+.seg button[aria-pressed=true],.pill{background:var(--ink);color:var(--gold)}
+.seg button[aria-pressed=true]:disabled{opacity:.7}
+a{color:inherit;text-decoration:none}
+a.row:hover .go,.list a:hover,.list button:not(:disabled):hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.go{padding-right:14px;font-size:17px;font-weight:600;text-transform:lowercase}
+.list{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+
+/* inner pages */
+.back{display:inline-block;color:var(--dim);font-weight:600;margin-bottom:26px}
+.back:hover{color:var(--ink)}
+.link{font-size:17px;font-weight:600;letter-spacing:-.01em;text-transform:lowercase;color:var(--dim)}
+.acts{display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;margin-top:26px}
+select{appearance:none;background:transparent;border:0;border-radius:0;padding:0;cursor:pointer}
+select option{background:#fff;color:#000}
+#slot{font-size:32px;line-height:1.2;font-weight:600;letter-spacing:-.022em;text-transform:lowercase;padding-right:30px;field-sizing:content}
+.pick{position:relative;display:inline-block}
+.pick::after{content:"";position:absolute;right:6px;top:15px;width:9px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:6px 24px;flex-wrap:wrap}
+svg{display:block;width:100%;height:auto;margin:26px 0 20px}
+svg text{fill:var(--dim);font-size:12px}
+input,textarea{background:transparent;border:0;border-bottom:1px solid var(--dim);border-radius:0;padding:5px 0}
+input{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+input:focus,textarea:focus{outline:0;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.pre{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
+#pre{width:58px;margin:0 4px 0 8px}
+table{width:100%;border-collapse:collapse;margin-top:22px;table-layout:fixed}
+th{text-align:left;font-weight:400;color:var(--dim);padding:0 18px 4px 0}
+td{padding:5px 18px 5px 0}th:first-child,td:first-child{width:34px;padding-right:0;color:var(--dim)}
+th:nth-child(2){width:31%}th:last-child,td:last-child{padding-right:0}
+td input,td select{width:100%}td select{font-size:17px;font-weight:600;text-transform:lowercase;padding:5px 0;border-bottom:1px solid transparent}
+textarea{display:block;width:100%;height:210px;margin-top:22px;font:14px/1.6 ui-monospace,Menlo,monospace;resize:vertical;border:0;background:var(--soft);border-radius:14px;padding:16px}
+textarea:focus{border:0;padding:16px;outline:2px solid var(--ink)}
+textarea::placeholder{color:var(--dim);opacity:1}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Menlo,monospace;margin:22px 0 0;height:46vh;overflow:auto;background:var(--soft);border-radius:14px;padding:16px}
+
+/* bottom bar */
+footer{position:sticky;bottom:0;background:var(--gold);display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 28px 26px;text-align:center}
+#status{max-width:560px;color:var(--dim)}#status.bad{color:var(--bad);font-weight:600}
+#menu{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
+#menu:hover,#menu[aria-current]{background:var(--soft)}
+#menu i{display:block;width:18px;height:2px;background:var(--ink);box-shadow:0 -5px var(--ink),0 5px var(--ink)}
+.bar{display:flex;align-items:center;gap:14px}
+@media(max-width:560px){main{padding:36px 20px 24px}h1,.big,#slot{font-size:28px}th,td{padding-right:10px}td input,td select{font-size:15px}}
+@media(max-height:640px){main{padding-top:28px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="view" id="v-home">
+    <div id="rows"></div>
+    <a class="row" href="#equalizer"><span class="big">equalizer</span><span class="go" id="eqnow"></span></a>
+  </div>
+
+  <div class="view" id="v-equalizer" hidden>
+    <a class="back" href="#">Back</a>
+    <div class="top"><h1 tabindex="-1">equalizer</h1><span class="pick"><select id="slot" aria-label="EQ preset"></select></span></div>
+    <p class="dim" id="eqnote"></p>
+    <svg id="graph" viewBox="0 0 792 244" role="img" aria-label="EQ frequency response"></svg>
+    <div class="pre"><label>Preamp <input id="pre" type="number" min="-24" max="0" step="1"> dB</label><button class="link" id="safe">set safe preamp</button><span class="dim" id="peak"></span></div>
+    <table id="tbl"><thead><tr><th><span aria-label="Band">#</span></th><th>Type</th><th>Hz</th><th>Gain, dB</th><th>Q</th></tr></thead><tbody id="bands"></tbody></table>
+    <div class="acts"><button class="pill" id="save">Save to Melody</button><button class="link" id="undo">undo last save</button><button class="link" id="flat">flatten all bands</button><a class="link" href="#import">import or export</a></div>
+  </div>
+
+  <div class="view" id="v-import" hidden>
+    <a class="back" href="#equalizer">Back</a>
+    <h1 tabindex="-1">import or export</h1>
+    <p class="dim">Paste AutoEq or Equalizer APO parametric text. Importing fills the bands but doesn't save them.</p>
+    <p class="dim" id="ionote"></p>
+    <textarea id="text" aria-label="EQ text" spellcheck="false" placeholder="Preamp: -6.0 dB&#10;Filter 1: ON PK Fc 105 Hz Gain 2.1 dB Q 0.70"></textarea>
+    <div class="acts"><button class="pill" id="imp">import</button><button class="link" id="exp">export current eq</button></div>
+  </div>
+
+  <div class="view" id="v-report" hidden>
+    <a class="back" href="#menu">Back</a>
+    <h1 tabindex="-1">report</h1>
+    <p class="dim">Every value read and every change made since this page opened.</p>
+    <pre id="log" tabindex="0" aria-label="Report"></pre>
+    <div class="acts"><button class="pill" id="copy">copy report</button></div>
+  </div>
+
+  <div class="view" id="v-menu" hidden>
+    <h1 tabindex="-1" class="dim" style="font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;margin-bottom:22px">Melody Control, version 7. Unofficial.</h1>
+    <div class="list">
+      <a class="big" href="#">settings</a>
+      <a class="big" href="#equalizer">equalizer</a>
+      <a class="big" href="#import">import or export</a>
+      <a class="big" href="#report">report</a>
+      <button class="big" id="refresh">read again</button>
+      <button class="big" id="again">reconnect</button>
+    </div>
+  </div>
+</main>
+<footer>
+  <p id="status" role="status">Not connected.</p>
+  <div class="bar"><button class="pill" id="connect">connect melody</button><a id="menu" href="#menu" aria-label="Menu"><i></i></a></div>
+</footer>
+<script>
+"use strict";
+const VID=0x2972,PIDS=[0x0126,0x0127],RID=7,LEN=63;
+const NAMES={1:"Unidentified",2:"Volume",4:"DAC filter",5:"Amp class",6:"LED",7:"Channel balance",8:"S/PDIF",9:"Sample rate code",11:"Firmware",12:"Volume steps",18:"Inline mic",32:"USB audio mode",50:"DRE"};
+const KNOWN=Object.keys(NAMES).map(Number);
+const SETTINGS=[
+  {cmd:32,name:"USB audio mode",v:["UAC 1.0","UAC 2.0"],note:"1.0 for PS5 and Switch. Restarts the Melody."},
+  {cmd:12,name:"Volume steps",v:["60","120"],note:""},
+  {cmd:5,name:"Amp class",v:["Class AB","Class H"],note:""},
+  {cmd:50,name:"DRE",v:["Off","On"],note:"Dynamic range enhancement"}
+];
+const SLOTS=[[240,"EQ off"],[160,"USER 1"],[161,"USER 2"],[162,"USER 3"],[0,"Jazz"],[1,"Pop"],[2,"Rock"],[3,"Dance"],[4,"R&B"],[5,"Classic"],[6,"Hip-hop"]];
+const USER=[160,161,162],slotName=n=>(SLOTS.find(s=>s[0]===n)||[0,"Preset "+n])[1];
+const TYPES=[[0,"Peak","PK"],[1,"Low shelf","LSC"],[2,"High shelf","HSC"],[4,"Low pass","LPQ"],[5,"High pass","HPQ"]];
+const $=id=>document.getElementById(id),hex=n=>"0x"+n.toString(16).padStart(2,"0"),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const s16=(a,b)=>{const n=a<<8|b;return n>32767?n-65536:n},be=n=>[n>>8&255,n&255],clone=o=>JSON.parse(JSON.stringify(o));
+let dev=null,seq=0,vals={},busy=false,eq=null,dirty=false,undo=null,polling=null,heard=0,lastKey="";
+
+/* ---------- USB ---------- */
+function crc8(a){let c=0;for(const b of a){c^=b;for(let i=0;i<8;i++)c=c&1?(c>>1)^0x8C:c>>1}return c}
+function frame(write,cmd,payload=[]){
+  const f=[...(write?[0xAA,0x0A]:[0xBB,0x0B]),seq>>8&255,seq&255,cmd,payload.length,...payload];
+  seq=seq+1&0xFFFF;f.push(crc8(f),0xEE);const out=new Uint8Array(LEN);out.set(f);return out;
+}
+function parse(d,cmd){
+  if(d.length<6||d[0]!==0xBB||d[1]!==0x0B||d[4]!==cmd||6+d[5]>d.length)return null;
+  return [...d.slice(6,6+d[5])];
+}
+async function read(cmd,payload=[],ok=()=>true){
+  if(!KNOWN.includes(cmd)&&![21,22,23].includes(cmd))throw Error("Blocked command");
+  const d=dev;if(!d)throw Error("The Melody disconnected. Connect it again.");
+  let on,timer;
+  const reply=new Promise(res=>{
+    on=e=>{if(e.reportId!==RID)return;const p=parse(new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength),cmd);if(p&&ok(p))res(p)};
+    d.addEventListener("inputreport",on);timer=setTimeout(()=>res(null),1200);
+  });
+  try{await d.sendReport(RID,frame(false,cmd,payload));return await reply}
+  finally{clearTimeout(timer);d.removeEventListener("inputreport",on);await sleep(25)}
+}
+// Everything this page is able to write. Firmware and factory reset are not here.
+function allowed(c,p){
+  if([5,12,32,50].includes(c))return p.length===1&&(p[0]===0||p[0]===1);
+  if(c===22)return p.length===1&&SLOTS.some(s=>s[0]===p[0]);
+  if(c===25)return p.length===1&&USER.includes(p[0]);
+  return c===21&&p.length===8&&p[0]<10||c===23&&p.length===2;
+}
+async function write(cmd,p){
+  if(!allowed(cmd,p))throw Error("Blocked write");
+  if(!dev)throw Error("The Melody disconnected. Connect it again.");
+  await dev.sendReport(RID,frame(true,cmd,p));await sleep(100);
+}
+
+/* ---------- status and log ---------- */
+function say(t,bad){$("status").textContent=t;$("status").className=bad?"bad":""}
+function log(t){$("log").textContent+=t+"\n";$("log").scrollTop=1e9}
+const show=p=>p?p.join(" "):"no reply";
+async function run(fn){
+  if(busy)return;busy=true;render();if(polling)await polling;
+  try{await fn()}catch(e){say(e.message||String(e),true);log("Error: "+(e.message||e))}
+  busy=false;render();
+}
+async function readKnown(){const o={};for(const c of KNOWN)o[c]=await read(c);return o}
+// Measured on a Melody by the Contour project: shelves play at stored Q / sqrt(2),
+// and a stored USER preamp of 0 plays 12 dB below EQ off. The page works in what you hear.
+const OFFSET=12,isShelf=t=>t===1||t===2;
+const qReg=b=>Math.min(1000,Math.round(b.q*(isShelf(b.type)?Math.SQRT2:1)*100)),preReg=p=>Math.round((p+OFFSET)*10);
+async function readBank(){
+  const g=await read(23),bands=[];
+  if(g?.length!==2)throw Error("Couldn't read the EQ. Click Read again.");
+  for(let i=0;i<10;i++){
+    const p=await read(21,[i],p=>p.length===8&&p[0]===i);
+    if(!p)throw Error(`Couldn't read EQ band ${i+1}. Click Read again.`);
+    const type=p[7],q=(p[5]<<8|p[6])/100;
+    bands.push({gain:s16(p[1],p[2])/10,freq:p[3]<<8|p[4],q:isShelf(type)?q/Math.SQRT2:q,type});
+  }
+  return {pre:s16(g[0],g[1])/10-OFFSET,bands};
+}
+async function select(slot){
+  await write(22,[slot]);await sleep(400);
+  if((await read(22))?.[0]!==slot)throw Error("The Melody didn't switch presets.");
+}
+const known=(slot,bank)=>({slot,...bank});
+// The Melody reports the active preset wrongly while a USER preset is on, so find it by matching the bands.
+async function readEq(){
+  const first=(await read(22))?.[0],bank=await readBank(),last=(await read(22))?.[0];
+  if(first===last&&(first===240||first<7))return known(first,bank);
+  const same=JSON.stringify(bank),order=eq&&USER.includes(eq.slot)?[eq.slot,...USER.filter(u=>u!==eq.slot)]:USER;
+  for(const u of order){await select(u);const b=await readBank();if(JSON.stringify(b)===same)return known(u,b)}
+  await select(160);log("Active USER preset not recognized, switched to USER 1");return known(160,await readBank());
+}
+function logEq(e){log(`EQ ${slotName(e.slot)}, preamp ${e.pre} dB (stored ${e.pre+OFFSET}): `+e.bands.map(b=>`t${b.type} ${b.freq}Hz ${b.gain}dB Q${b.q.toFixed(2)}`).join(" | "))}
+async function refresh(){
+  say("Reading settings…");vals=await readKnown();
+  log("--- Values ---");for(const c of KNOWN)log(`${NAMES[c]} (${hex(c)}): ${show(vals[c])}`);
+  if(!KNOWN.some(c=>vals[c]))throw Error("The Melody connected but didn't answer. Close any other page using it, replug it and try again.");
+  eq=await readEq();dirty=false;heard=eq.pre;logEq(eq);
+  say(`Connected. Firmware ${vals[11]?vals[11].slice(0,3).join("."):"unknown"}, running as ${mode()}.`);
+}
+const mode=()=>!dev?"":dev.productId===0x0127?"UAC 1.0":"UAC 2.0";
+const keep=()=>!dirty||confirm("Discard your unsaved EQ changes?");
+
+/* ---------- device settings ---------- */
+function change(s,want){
+  if(!keep())return;
+  run(async()=>{
+    log(`--- Set ${s.name} (${hex(s.cmd)}) to ${s.v[want]} (value ${want}) ---`);say(`Changing ${s.name}…`);
+    if(s.cmd===32)return changeUac(s,want);
+    const before=vals;await write(s.cmd,[want]);await sleep(250);vals=await readKnown();
+    const d=KNOWN.filter(c=>show(before[c])!==show(vals[c])).map(c=>`${NAMES[c]}: ${show(before[c])} → ${show(vals[c])}`);
+    log(d.join("\n")||"Nothing changed");
+    if(vals[s.cmd]?.[0]!==want)throw Error("The Melody didn't accept that change.");
+    say(`${s.name} is now ${s.v[want]}.`);
+  });
+}
+async function changeUac(s,want){
+  const old=dev;
+  try{await write(32,[want])}catch(e){if(dev===old)await sleep(500);if(dev===old)throw e}
+  for(let i=0;i<30&&dev===old;i++)await sleep(100);
+  if(dev!==old){
+    log("The Melody restarted");
+    for(let i=0;i<20;i++){
+      const d=(await navigator.hid.getDevices()).find(x=>x!==old&&usable(x));
+      if(d){await use(d);return}
+      await sleep(100);
+    }
+    say(`The Melody restarted. Click Connect Melody to check it's in ${s.v[want]}.`);return;
+  }
+  vals=await readKnown();
+  if(vals[32]?.[0]!==want)throw Error("The Melody didn't accept that change.");
+  say(mode()===s.v[want]?`Running as ${mode()}.`:`Saved, but still running as ${mode()}. Unplug the Melody, plug it back in and click Connect Melody.`);
+}
+
+/* ---------- live volume ---------- */
+const TOP=[60,120];
+function volText(){const v=vals[2]?.[0],t=TOP[vals[12]?.[0]];return v===undefined||!t?"":`Volume now ${v} of ${t}`}
+async function poll(){
+  if(!dev||busy||polling||document.hidden||!vals[12])return;
+  polling=(async()=>{try{const v=await read(2);if(v&&dev&&vals[12]){vals[2]=v;const e=$("vol");if(e)e.textContent=volText()}}catch{}})();
+  await polling;polling=null;
+}
+setInterval(poll,700);
+
+/* ---------- EQ ---------- */
+function curve(b,f){
+  if(!(b.freq>0&&b.q>0))return 0;
+  const fs=96000,A=10**(b.gain/40),w=2*Math.PI*b.freq/fs,c=Math.cos(w),al=Math.sin(w)/(2*b.q),r=2*Math.sqrt(A)*al;let n,d;
+  if(b.type===0){n=[1+al*A,-2*c,1-al*A];d=[1+al/A,-2*c,1-al/A]}
+  else if(b.type===1){n=[A*(A+1-(A-1)*c+r),2*A*(A-1-(A+1)*c),A*(A+1-(A-1)*c-r)];d=[A+1+(A-1)*c+r,-2*(A-1+(A+1)*c),A+1+(A-1)*c-r]}
+  else if(b.type===2){n=[A*(A+1+(A-1)*c+r),-2*A*(A-1+(A+1)*c),A*(A+1+(A-1)*c-r)];d=[A+1-(A-1)*c+r,2*(A-1-(A+1)*c),A+1-(A-1)*c-r]}
+  else if(b.type===4){n=[(1-c)/2,1-c,(1-c)/2];d=[1+al,-2*c,1-al]}
+  else if(b.type===5){n=[(1+c)/2,-1-c,(1+c)/2];d=[1+al,-2*c,1-al]}
+  else return 0;
+  const v=2*Math.PI*f/fs,m=k=>(k[0]+k[1]*Math.cos(v)+k[2]*Math.cos(2*v))**2+(k[1]*Math.sin(v)+k[2]*Math.sin(2*v))**2;
+  return 10*Math.log10(Math.max(m(n)/m(d),1e-9));
+}
+const FREQS=Array.from({length:240},(_,i)=>20*1000**(i/239));
+const shape=()=>FREQS.map(f=>eq.bands.reduce((s,b)=>s+curve(b,f),0));
+const peakOf=()=>eq.slot===240?0:Math.max(0,...shape());
+function draw(){
+  const X=f=>40+Math.log10(f/20)/3*730,Y=d=>115-Math.max(-19,Math.min(19,d))*5.6;let h="";
+  for(const d of [-18,-12,-6,0,6,12,18])h+=`<line x1="40" x2="770" y1="${Y(d)}" y2="${Y(d)}" stroke="#12100c" stroke-opacity="${d?.14:.5}"/><text x="33" y="${Y(d)+4}" text-anchor="end">${d}</text>`;
+  for(const [f,t] of [[20,"20"],[50,"50"],[100,"100"],[200,"200"],[500,"500"],[1000,"1k"],[2000,"2k"],[5000,"5k"],[10000,"10k"],[20000,"20k"]])h+=`<line y1="8" y2="222" x1="${X(f)}" x2="${X(f)}" stroke="#12100c" stroke-opacity=".14"/><text x="${X(f)}" y="237" text-anchor="middle">${t}</text>`;
+  if(eq){const s=eq.slot===240?FREQS.map(()=>0):shape().map(v=>v+(USER.includes(eq.slot)?eq.pre:0));h+=`<polyline fill="none" stroke="#12100c" stroke-width="3" stroke-linejoin="round" points="${s.map((v,i)=>X(FREQS[i]).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/>`}
+  $("graph").innerHTML=h;
+  if(eq&&USER.includes(eq.slot)){const p=peakOf()+eq.pre;$("peak").textContent=p>0.05?`Peaks at +${p.toFixed(1)} dB, so loud music can clip`:"No clipping risk from this EQ"}else $("peak").textContent="";
+}
+function problem(e){
+  if(!Number.isInteger(e.pre)||e.pre<-24||e.pre>0)return "Preamp must be a whole number from -24 to 0 dB.";
+  for(const [i,b] of e.bands.entries()){
+    if(!TYPES.some(t=>t[0]===b.type))return `Band ${i+1} has a filter type this page can't write.`;
+    if(!Number.isInteger(b.freq)||b.freq<20||b.freq>20000)return `Band ${i+1}: frequency must be a whole number from 20 to 20000 Hz.`;
+    if(!Number.isFinite(b.gain)||Math.abs(b.gain)>12)return `Band ${i+1}: gain must be from -12 to 12 dB.`;
+    const [lo,hi]=isShelf(b.type)?[.07,7.08]:[.1,10];if(!Number.isFinite(b.q)||b.q<lo||b.q>hi)return `Band ${i+1}: Q must be from ${lo} to ${isShelf(b.type)?7.07:10}${isShelf(b.type)?" for a shelf":""}.`;
+  }
+  return "";
+}
+async function store(e){
+  const bad=problem(e);if(bad)throw Error(bad);
+  if(!USER.includes(e.slot))throw Error("Only USER presets can be saved.");
+  say(`Saving to ${slotName(e.slot)}…`);
+  await select(e.slot);
+  const old=known(e.slot,await readBank());log("Before:");logEq(old);
+  try{
+    for(const [i,b] of e.bands.entries())await write(21,[i,...be(Math.round(b.gain*10)),...be(b.freq),...be(qReg(b)),b.type]);
+    await write(23,be(preReg(e.pre)));await write(25,[e.slot]);await sleep(400);
+  }finally{undo=old}
+  const at=(await read(22))?.[0];if(at!==e.slot)await select(e.slot);
+  const now=known(e.slot,await readBank());log("After:");logEq(now);
+  const miss=Math.abs(now.pre-e.pre)>.05?"preamp":e.bands.map((b,i)=>{const n=now.bands[i];return n.type===b.type&&n.freq===b.freq&&Math.abs(n.gain-b.gain)<.06&&Math.abs(qReg(n)-qReg(b))<4?"":`band ${i+1}`}).filter(Boolean).join(", ");
+  eq=now;dirty=false;heard=eq.pre;
+  if(miss)throw Error(`Saved, but the Melody reported different values for: ${miss}. The bands now show what it stored.`);
+}
+function parseText(t){
+  const e={slot:eq.slot,pre:0,bands:[]},pm=t.match(/^\s*Preamp:\s*([-+\d.]+)/im);
+  if(pm)e.pre=Math.floor(+pm[1]);
+  const code={PK:0,PEQ:0,LS:1,LSC:1,LSQ:1,HS:2,HSC:2,HSQ:2,LP:4,LPQ:4,HP:5,HPQ:5};
+  for(const l of t.split(/\r?\n/)){
+    if(!/^\s*Filter/i.test(l)||/:\s*OFF\b/i.test(l))continue;
+    const m=l.match(/:\s*ON\s+([A-Z]+)\b.*?\bFc\s+([\d.,]+)\s*Hz/i),ty=m&&code[m[1].toUpperCase()];
+    if(ty===undefined||ty===null)throw Error("Can't read this line: "+l.trim());
+    const g=l.match(/Gain\s+([-+\d.]+)/i),q=l.match(/\bQ\s+([\d.]+)/i);
+    e.bands.push({type:ty,freq:Math.round(+m[2].replace(/,/g,"")),gain:g?+g[1]:0,q:q?+q[1]:.71});
+  }
+  if(!e.bands.length)throw Error("No filters found. Use AutoEq or Equalizer APO parametric text.");
+  if(e.bands.length>10)throw Error(`That EQ has ${e.bands.length} filters, and the Melody holds 10.`);
+  while(e.bands.length<10)e.bands.push({type:0,freq:1000,gain:0,q:1});
+  const bad=problem(e);if(bad)throw Error(bad);
+  return e;
+}
+const toText=e=>[`Preamp: ${e.pre.toFixed(1)} dB`,...e.bands.map((b,i)=>`Filter ${i+1}: ON ${(TYPES.find(t=>t[0]===b.type)||TYPES[0])[2]} Fc ${b.freq} Hz${b.type<3?` Gain ${b.gain.toFixed(1)} dB`:""} Q ${b.q.toFixed(2)}`)].join("\n");
+function edited(){dirty=true;draw();buttons()}
+
+/* ---------- rendering ---------- */
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+function buttons(){
+  const on=!!dev&&!busy,user=on&&!!eq&&USER.includes(eq.slot);
+  $("connect").disabled=$("again").disabled=busy;$("connect").hidden=!!dev;$("eqnow").textContent=eq?slotName(eq.slot):"";$("slot").parentNode.hidden=!eq;$("refresh").disabled=!on;$("slot").disabled=!on||!eq;
+  for(const i of ["pre","safe","flat","imp"])$(i).disabled=!user;
+  $("save").disabled=!user||!dirty;$("undo").disabled=!on||!undo;$("exp").disabled=!eq;
+  $("save").textContent=eq&&USER.includes(eq.slot)?`Save to ${slotName(eq.slot)}`:"Save to Melody";
+  $("eqnote").textContent=!eq?"Connect the Melody to load its EQ.":eq.slot===240?"EQ is off. Choose USER 1, 2 or 3 to edit.":!USER.includes(eq.slot)?"Built-in preset. Choose USER 1, 2 or 3 to edit.":dirty?"Unsaved changes. You'll hear them after you save."+(eq.pre-heard>=3?` Saving will play about ${eq.pre-heard} dB louder.`:""):"Matches what's stored on the Melody.";
+  $("ionote").textContent=user?`Imports into ${slotName(eq.slot)}.`:!eq?"Connect the Melody first.":"To import, choose USER 1, 2 or 3 in the equalizer first.";
+}
+function render(){
+  const key=document.activeElement?.dataset?.key||lastKey;
+  $("rows").replaceChildren(...SETTINGS.map(s=>{
+    const cur=vals[s.cmd]?.length===1?vals[s.cmd][0]:null,seg=el("div",{className:"seg"});seg.setAttribute("role","group");seg.setAttribute("aria-label",s.name);
+    s.v.forEach((n,i)=>{const b=el("button",{textContent:n,disabled:!dev||busy||(cur!==0&&cur!==1),onclick:()=>{if(cur!==i)change(s,i)}});b.setAttribute("aria-pressed",cur===i);b.dataset.key=s.cmd+"-"+i;seg.append(b)});
+    const word=el("div",{},el("span",{className:"big",textContent:s.name}));
+    if(s.cmd===12)word.append(el("span",{className:"dim",id:"vol",textContent:volText()}));else if(s.note)word.append(el("span",{className:"dim",textContent:s.note}));
+    return el("div",{className:"row"},word,seg);
+  }));
+  const list=[...SLOTS];if(eq&&!list.some(s=>s[0]===eq.slot))list.push([eq.slot,slotName(eq.slot)]);
+  $("slot").replaceChildren(...list.map(([v,n])=>el("option",{value:v,textContent:n})));if(eq)$("slot").value=eq.slot;
+  $("pre").value=eq&&USER.includes(eq.slot)?eq.pre:"";
+  const lock=!dev||busy||!eq||!USER.includes(eq.slot);
+  $("bands").replaceChildren(...(eq&&eq.slot!==240?eq.bands:[]).map((b,i)=>{
+    const ts=TYPES.some(t=>t[0]===b.type)?TYPES:[...TYPES,[b.type,"Other"]];
+    const sel=el("select",{disabled:lock,onchange:e=>{b.type=+e.target.value;edited()}},...ts.map(t=>el("option",{value:t[0],textContent:t[1]})));sel.value=b.type;sel.setAttribute("aria-label",`Band ${i+1} type`);
+    const num=(k,min,max,step)=>{const n=el("input",{type:"number",min,max,step,value:k==="q"?+b.q.toFixed(2):b[k],disabled:lock,oninput:e=>{b[k]=e.target.value===""?NaN:+e.target.value;edited()}});n.setAttribute("aria-label",`Band ${i+1} ${k}`);return n};
+    return el("tr",{},el("td",{textContent:i+1}),el("td",{},sel),el("td",{},num("freq",20,20000,1)),el("td",{},num("gain",-12,12,.1)),el("td",{},num("q",.07,10,.01)));
+  }));
+  $("tbl").hidden=!eq||eq.slot===240;
+  draw();buttons();
+  // rebuilding the switches drops keyboard focus, so put it back once they can be used again
+  const f=key&&document.querySelector(`[data-key="${key}"]`);lastKey=busy?key:"";if(f&&!f.disabled&&document.activeElement===document.body)f.focus({preventScroll:true});
+}
+
+/* ---------- actions ---------- */
+const usable=d=>d.vendorId===VID&&PIDS.includes(d.productId)&&d.collections.some(c=>(c.outputReports||[]).some(r=>r.reportId===RID));
+async function use(d){if(!d.opened)await d.open();dev=d;log(`${d.productName}, USB ID ${d.vendorId.toString(16)}:${d.productId.toString(16).padStart(4,"0")}`);await refresh()}
+$("connect").onclick=()=>keep()&&run(async()=>{
+  if(!navigator.hid)throw Error("This browser can't talk to the Melody. Open this page in Chrome or Edge on a computer.");
+  const list=await navigator.hid.requestDevice({filters:PIDS.map(productId=>({vendorId:VID,productId}))});
+  if(!list.length){say(dev?"Still connected.":"No device chosen.");return}
+  const d=list.find(usable);if(!d)throw Error("Found the Melody, but not its settings channel.");
+  await use(d);
+});
+$("again").onclick=()=>$("connect").onclick();
+$("refresh").onclick=()=>keep()&&run(refresh);
+$("slot").onchange=e=>{const v=+e.target.value;if(!keep()){render();return}run(async()=>{
+  say(`Switching to ${slotName(v)}…`);await select(v);eq=known(v,await readBank());dirty=false;heard=eq.pre;logEq(eq);
+  say(`EQ preset: ${slotName(v)}.`)})};
+$("pre").oninput=e=>{eq.pre=e.target.value===""?NaN:+e.target.value;edited()};
+$("safe").onclick=()=>{eq.pre=Math.max(-24,-Math.ceil(peakOf()-.05))||0;edited();render()};
+$("flat").onclick=()=>{eq.bands.forEach(b=>{b.gain=0;if(b.type>2)b.type=0});eq.pre=0;edited();render()};
+$("save").onclick=()=>run(async()=>{await store(clone(eq));say(`Saved to ${slotName(eq.slot)} and checked.`)});
+$("undo").onclick=()=>keep()&&run(async()=>{const u=clone(undo);await store(u);say(`Restored the previous ${slotName(u.slot)}.`)});
+$("imp").onclick=()=>{try{eq=parseText($("text").value);edited();render();location.hash="equalizer";say("Imported. Check the bands, then save.")}catch(e){say(e.message,true)}};
+$("exp").onclick=()=>{$("text").value=toText(eq);$("text").select()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("log").textContent);say("Report copied.")}catch{say("Couldn't copy. Select the report text and copy it by hand.",true)}};
+navigator.hid?.addEventListener("disconnect",e=>{if(e.device===dev){dev=null;vals={};eq=null;dirty=false;say("Melody disconnected.",true);render()}});
+/* ---------- pages ---------- */
+const VIEWS=["home","equalizer","import","report","menu"];
+function page(move){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"home";
+  for(const x of VIEWS)$("v-"+x).hidden=x!==v;
+  v==="menu"?$("menu").setAttribute("aria-current","page"):$("menu").removeAttribute("aria-current");
+  $("menu").href=v==="menu"?"#":"#menu";
+  if(move){scrollTo(0,0);$("v-"+v).querySelector("h1")?.focus({preventScroll:true});if(v==="report")$("log").scrollTop=1e9}
+}
+addEventListener("hashchange",()=>page(true));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&location.hash.length>1)location.hash=""});
+page();
+render();
+</script>
+</body></html>
